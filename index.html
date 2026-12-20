@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Speed 12 – Study Compass</title>
+  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)" />
+  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
+  <link href="[https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Vazirmatn:wght@400;600;700&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Vazirmatn:wght@400;600;700&display=swap)" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#060c18',
+              900: '#0b1426',
+              800: '#111e38',
+              700: '#1a2d52'
+            },
+            gold: {
+              300: '#fde68a',
+              400: '#fbbf24',
+              500: '#d4af37',
+              600: '#b8860b'
+            }
+          },
+          fontFamily: {
+            sans: ['Vazirmatn', 'Inter', 'sans-serif'],
+            display: ['Vazirmatn', 'Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background: radial-gradient(circle at top, #111e38 0%, #060c18 70%);
+      color: #f8fafc;
+      font-family: 'Vazirmatn', 'Inter', sans-serif;
+    }
+    .flip-card {
+      perspective: 1000px;
+      min-height: 170px;
+      cursor: pointer;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 170px;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-card-front,
+    .flip-card-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1rem;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1426;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1a2d52;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20">
+  <header class="sticky top-0 z-30 bg-navy-900/95 backdrop-blur border-b border-navy-700">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-bold text-gold-400">Speed 12</h1>
+        <p class="text-xs text-slate-300">پۆلا نەهێ — خشتە، فلاشکارت و تاقیکردنەوە</p>
+      </div>
+      <div class="flex gap-2">
+        <button data-tab="planner" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-gold-500 text-navy-950">خشتە</button>
+        <button data-tab="flashcards" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-navy-800 text-slate-200 border border-navy-700">فلاشکارت</button>
+        <button data-tab="quiz" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-navy-800 text-slate-200 border border-navy-700">تاقیکردنەوە</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl w-full mx-auto px-4 pt-6 flex-1 space-y-6">
+    <section id="panel-planner" class="space-y-4">
+      <div class="bg-navy-800/80 border border-navy-700 rounded-2xl p-4">
+        <h2 class="text-sm font-bold text-gold-300 mb-3">خشتەیێ خواندنێ یێ حەفتانە</h2>
+        <div id="planner-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <section id="panel-flashcards" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-gold-300">کارتێن بیرهاتنێ (ل سەر کارتێ بدە دا بزڤڕیت)</h2>
+        <button id="reset-cards" class="text-xs px-3 py-1.5 rounded-lg bg-navy-800 border border-navy-700 text-gold-300">ریسیت</button>
+      </div>
+      <div id="flashcards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+    </section>
+
+    <section id="panel-quiz" class="hidden space-y-4">
+      <div class="bg-navy-800/80 border border-navy-700 rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <span id="quiz-subject" class="text-xs px-2.5 py-1 rounded-full bg-gold-500/20 text-gold-300 font-semibold"></span>
+          <span id="quiz-score" class="text-xs text-slate-300">پلا: 0</span>
+        </div>
+        <h2 id="quiz-question" class="text-base font-bold leading-relaxed"></h2>
+        <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        <p id="quiz-feedback" class="text-sm min-h-[1.25rem] text-gold-300"></p>
+        <button id="quiz-next" class="px-4 py-2 rounded-xl bg-gold-500 text-navy-950 font-bold text-sm">پسیارا پاشتر</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DAYS = ['شەمبی', 'ئێکشەمبی', 'دووشەمبی', 'سێشەمبی', 'چارشەمبی', 'پێنجشەمبی', 'ئەینی'];
+
+    const DEFAULT_FLASHCARDS = [
+      { id: 'c1', subject: 'بیرکاری', q: 'هاوکێشەیا هێلی چییە؟', a: 'هاوکێشەیەکا پلە ئێکە کو وێنەیێ وێ هێلەکا ڕاستە.' },
+      { id: 'c2', subject: 'کوردی', q: 'جوداهیا ناڤ و جێناڤی چییە؟', a: 'ناڤ ناڤێ کەس یان تشتەکی یە؛ جێناڤ جهێ ناڤی دگریت.' },
+      { id: 'c3', subject: 'عەرەبی', q: 'ما جمع تكسير لكلمة كتاب؟', a: 'كُتُب.' },
+      { id: 'c4', subject: 'کۆمەڵایەتی', q: 'ئەرکێ سەرەکی یێ نەخشەی چییە؟', a: 'نیشاندانا جهـ، دووری و دابەشبوونا جوگرافی.' },
+      { id: 'c5', subject: 'ئینگلیزی', q: 'What does "revise" mean?', a: 'To review lessons before an exam.' },
+      { id: 'c6', subject: 'زانست', q: 'ئەتۆم ژ چ پێک دهێت؟', a: 'پڕۆتۆن و نیۆترۆن د ناڤۆکێ دا، و ئەلیکترۆن ل دەوری وێ.' }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        subject: 'بیرکاری',
+        q: 'ئەگەر 2x + 4 = 12، بهایێ x چەندە؟',
+        options: ['3', '4', '5', '6'],
+        answer: 1
+      },
+      {
+        subject: 'بیرکاری',
+        q: 'کۆمکرنا گۆشەیێن ناڤخۆ یێن سێگۆشەیێ چەند پلەنە؟',
+        options: ['90°', '120°', '180°', '360°'],
+        answer: 2
+      },
+      {
+        subject: 'زانست',
+        q: 'کیشک تەنەکی وزەیا کارەبایی ب ساناهی دبورینیت؟',
+        options: ['دار', 'پلاستیک', 'مس', 'شیشە'],
+        answer: 2
+      }
+    ];
+
+    const STORAGE_KEY = 'speed12_planner_v1';
+
+    function loadPlanner() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function renderPlanner() {
+      const grid = document.getElementById('planner-grid');
+      const data = loadPlanner();
+      grid.innerHTML = '';
+      DAYS.forEach((day) => {
+        const box = document.createElement('div');
+        box.className = 'bg-navy-900/90 border border-navy-700 rounded-xl p-3 space-y-2';
+        const label = document.createElement('label');
+        label.className = 'block text-xs font-bold text-gold-400';
+        label.textContent = day;
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = data[day] || '';
+        input.placeholder = 'بابەتێ خواندنێ بنڤیسە...';
+        input.className = 'w-full bg-navy-950 border border-navy-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-gold-400';
+        input.addEventListener('input', () => {
+          const current = loadPlanner();
+          current[day] = input.value;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+        });
+        box.append(label, input);
+        grid.appendChild(box);
+      });
+    }
+
+    function renderFlashcards() {
+      const grid = document.getElementById('flashcards-grid');
+      grid.innerHTML = '';
+      DEFAULT_FLASHCARDS.forEach((card) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'flip-card';
+        wrap.innerHTML = `
+          <div class="flip-card-inner">
+            <div class="flip-card-front bg-navy-800 border border-navy-700">
+              <span class="text-[11px] text-gold-400 mb-2">${card.subject}</span>
+              <p class="font-bold text-sm">${card.q}</p>
+            </div>
+            <div class="flip-card-back bg-navy-700 border border-gold-500/60">
+              <span class="text-[11px] text-gold-300 mb-2">بەرسڤ</span>
+              <p class="text-sm text-slate-100">${card.a}</p>
+            </div>
+          </div>
+        `;
+        wrap.addEventListener('click', () => wrap.classList.toggle('flipped'));
+        grid.appendChild(wrap);
+      });
+    }
+
+    let quizIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    function renderQuiz() {
+      const item = QUIZ_QUESTIONS[quizIndex];
+      answered = false;
+      document.getElementById('quiz-subject').textContent = item.subject;
+      document.getElementById('quiz-score').textContent = `پلا: ${score} /${QUIZ_QUESTIONS.length}`;
+      document.getElementById('quiz-question').textContent = item.q;
+      document.getElementById('quiz-feedback').textContent = '';
+
+      const optionsBox = document.getElementById('quiz-options');
+      optionsBox.innerHTML = '';
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'text-right px-4 py-2.5 rounded-xl bg-navy-900 border border-navy-700 hover:border-gold-400 text-sm';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          if (answered) return;
+          answered = true;
+          const fb = document.getElementById('quiz-feedback');
+          if (idx === item.answer) {
+            score += 1;
+            btn.classList.add('border-emerald-400', 'bg-emerald-950/60');
+            fb.textContent = 'دروستە! عافێت لێ بیت.';
+          } else {
+            btn.classList.add('border-rose-400', 'bg-rose-950/60');
+            fb.textContent = `خەلەتە؛ بەرسڤا دروست: ${item.options[item.answer]}`; } document.getElementById('quiz-score').textContent = `پلا: ${score} / ${QUIZ_QUESTIONS.length}`; }); optionsBox.appendChild(btn); }); }  document.querySelectorAll('.tab-btn').forEach((btn) => { btn.addEventListener('click', () => { const target = btn.dataset.tab; document.querySelectorAll('.tab-btn').forEach((b) => { b.className = 'tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-navy-800 text-slate-200 border border-navy-700'; }); btn.className = 'tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-gold-500 text-navy-950'; ['planner', 'flashcards', 'quiz'].forEach((id) => { document.getElementById(`panel-${id}`).classList.toggle('hidden', id !== target);
+        });
+      });
+    });
+
+    document.getElementById('quiz-next').addEventListener('click', () => {
+      quizIndex = (quizIndex + 1) % QUIZ_QUESTIONS.length;
+      renderQuiz();
+    });
+
+    document.getElementById('reset-cards').addEventListener('click', () => {
+      document.querySelectorAll('.flip-card.flipped').forEach((el) => el.classList.remove('flipped'));
+    });
+
+    renderPlanner();
+    renderFlashcards();
+    renderQuiz();
+  </script>
+</body>
+</html>
